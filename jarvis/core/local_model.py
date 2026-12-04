@@ -44,6 +44,10 @@ def generate_reply(
         "não diga que não tem acesso a informações pessoais quando a resposta estiver nas memórias.\n"
         "- Use as memórias com naturalidade e precisão, sem repetir o perfil inteiro em toda resposta. "
         "Se algo não estiver nas memórias nem no contexto, admita que ainda não sabe.\n"
+        "- PRIORIDADE MÁXIMA: responda diretamente à mensagem ATUAL do usuário. Identifique o que ele perguntou ou pediu e trate desse assunto, sem desviar.\n"
+        "- Não recite os objetivos, gostos ou dados pessoais do usuário, a menos que ele pergunte sobre eles ou sejam realmente necessários para responder.\n"
+        "- Não use respostas genéricas como 'você tem alguma tarefa específica?' quando o usuário já fez uma pergunta ou pedido.\n"
+        "- Não repita a saudação de inicialização. A saudação é exibida pela interface e não deve ser usada como resposta às mensagens.\n"
         "- Não invente fatos, resultados, capacidades, acesso à localização, arquivos, "
         "aplicativos ou dispositivos.\n"
         "- Nunca diga que executou uma ação externa se apenas explicou como fazê-la.\n"
@@ -62,7 +66,7 @@ def generate_reply(
     )
 
     messages = [{"role": "system", "content": system_prompt}]
-    for item in (conversation or [])[-4:]:
+    for item in (conversation or [])[-2:]:
         role = item.get("role")
         content = str(item.get("content", "")).strip()
         if role in ("user", "assistant") and content:
