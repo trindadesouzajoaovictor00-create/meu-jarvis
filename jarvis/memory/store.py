@@ -21,6 +21,16 @@ def init_db():
             )
         """)
         db.execute("""
+            CREATE TABLE IF NOT EXISTS music (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                filename TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL,
+                mood TEXT NOT NULL DEFAULT 'tranquilo',
+                favorite INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            )
+        """)
+        db.execute("""
             CREATE TABLE IF NOT EXISTS memories (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 content TEXT NOT NULL UNIQUE,
@@ -57,3 +67,23 @@ def recall(limit: int = 20):
             (limit,)
         ).fetchall()
     return [row["content"] for row in rows]
+
+ 
+def add_music(filename: str, title: str, mood: str = "tranquilo", favorite: bool = False):
+    with connect() as db:
+        db.execute(
+            "INSERT OR REPLACE INTO music (filename, title, mood, favorite, created_at) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (filename, title, mood, int(favorite), datetime.now(timezone.utc).isoformat())
+        )
+
+def list_music():
+    with connect() as db:
+        rows = db.execute(
+            "SELECT filename, title, mood, favorite FROM music ORDER BY title COLLATE NOCASE"
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+def set_music_favorite(filename: str, favorite: bool):
+    with connect() as db:
+        db.execute("UPDATE music SET favorite = ? WHERE filename = ?", (int(favorite), filename))
