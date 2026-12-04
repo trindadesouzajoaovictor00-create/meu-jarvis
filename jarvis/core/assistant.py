@@ -1,14 +1,16 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from jarvis.core.local_model import generate_reply
 from jarvis.memory.store import remember, recall
+
 
 def respond(message: str) -> str:
     text = message.strip()
     normalized = text.casefold()
 
     if any(word in normalized for word in ("olá", "ola", "oi", "e aí", "eai", "bom dia", "boa tarde", "boa noite")):
-        return "Olá! Sou o seu JARVIS. Ainda estou na minha primeira versão, mas já consigo conversar e guardar algumas informações."
+        return "Olá! Sou o seu JARVIS. Estou pronto para ajudar."
 
     if "que horas" in normalized or "hora agora" in normalized:
         now = datetime.now(ZoneInfo("America/Sao_Paulo"))
@@ -23,7 +25,7 @@ def respond(message: str) -> str:
         if fact:
             remember(fact)
             return "Certo. Guardei essa informação na memória deste projeto."
-    
+
     if "o que você lembra" in normalized or "o que voce lembra" in normalized:
         facts = recall()
         if not facts:
@@ -31,6 +33,18 @@ def respond(message: str) -> str:
         return "Estas são as informações que tenho guardadas:\n" + "\n".join(f"• {item}" for item in facts)
 
     if "ajuda" in normalized or "o que você faz" in normalized or "o que voce faz" in normalized:
-        return "Por enquanto posso conversar por texto, informar data e hora e guardar informações simples. A próxima etapa será conectar um modelo de IA que rode sem API externa."
+        return (
+            "Posso conversar por texto, informar data e hora e guardar informações. "
+            "Quando um modelo local estiver disponível, também poderei responder perguntas mais abertas."
+        )
 
-    return "Entendi. Minha base já está funcionando, mas ainda não conectamos um modelo de linguagem local. Por enquanto, posso responder a comandos simples e guardar informações. Isso será ampliado nas próximas etapas."
+    # Primeiro tenta usar a IA local. Se ela não estiver ligada, mantém o modo básico.
+    answer = generate_reply(text)
+    if answer:
+        return answer
+
+    return (
+        "Recebi sua mensagem! Minha conversa inteligente ainda não está conectada. "
+        "Quando o Ollama estiver instalado e com o modelo configurado, poderei responder "
+        "perguntas abertas sem usar uma API externa."
+    )
