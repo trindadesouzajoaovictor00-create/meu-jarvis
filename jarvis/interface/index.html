@@ -13,6 +13,7 @@ input:focus,select:focus{border-color:#48b9e8}button{border:0;border-radius:12px
 .note{padding:0 18px 14px;color:#7892aa;font-size:11px;text-align:center}#music-panel{border-top:1px solid #20364d;padding:12px 16px;display:grid;gap:9px}
 .music-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.music-row label{color:#9bb4cc;font-size:12px}
 #music-list{color:#9bb4cc;font-size:12px;max-height:72px;overflow:auto}#music-list button{padding:4px 8px;margin-left:6px;font-size:11px}#audio-player{width:100%;height:34px}
+#voice-panel{padding:10px 16px;border-top:1px solid #20364d;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#voice-panel .voice-hint{color:#8da9c5;font-size:11px}
 @media(max-width:520px){body{padding:0}main{height:100vh;min-height:100vh;border-radius:0}header{padding:18px}}
 </style></head><body><main>
 <header><div class="orb" aria-hidden="true"></div><div><h1>MEU JARVIS</h1><div class="status" id="status">Sistema inicializado</div></div></header>
@@ -22,13 +23,49 @@ input:focus,select:focus{border-color:#48b9e8}button{border:0;border-radius:12px
 <div class="music-row"><input id="music-files" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple aria-label="Escolher músicas"><label><input id="music-favorite" type="checkbox" checked> Marcar como favoritas</label><button id="upload-music" type="button">Adicionar músicas</button></div>
 <div id="music-list">Nenhuma música adicionada ainda.</div><audio id="audio-player" controls preload="none"></audio><div class="note">As músicas ficam salvas neste projeto. Escolha um clima e toque para iniciar.</div>
 </section>
+<section id="voice-panel" aria-label="Controles de voz">
+<button id="voice-toggle" type="button">Ativar voz</button>
+<button id="mic-button" type="button">Falar</button>
+<span class="voice-hint" id="voice-hint">Voz masculina sintetizada · microfone sob comando</span>
+</section>
 <form id="chat-form"><input id="message" autocomplete="off" maxlength="2000" placeholder="Digite sua mensagem..." aria-label="Mensagem"><button id="send" type="submit">Enviar</button></form>
 <div class="note">Protótipo inicial • memória salva no banco SQLite do projeto</div></main>
 <script>
 const form=document.querySelector("#chat-form"),input=document.querySelector("#message"),messages=document.querySelector("#messages"),send=document.querySelector("#send"),status=document.querySelector("#status");
 const mood=document.querySelector("#music-mood"),files=document.querySelector("#music-files"),favoriteDefault=document.querySelector("#music-favorite"),musicList=document.querySelector("#music-list"),audio=document.querySelector("#audio-player");
-let tracks=[],queue=[],queueIndex=0;
-function addBubble(text,role){const b=document.createElement("div");b.className="bubble "+role;b.textContent=text;messages.appendChild(b);messages.scrollTop=messages.scrollHeight}
+let tracks=[],queue=[],queueIndex=0,voiceEnabled=false,recognition=null;
+const voiceToggle=document.querySelector("#voice-toggle"),micButton=document.querySelector("#mic-button"),voiceHint=document.querySelector("#voice-hint");
+function getPortugueseVoice(){
+ const voices=window.speechSynthesis?.getVoices?.()||[];
+ const pt=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith("pt-br"));
+ return pt.find(v=>/(male|mascul|antonio|daniel|jorge|ricardo|lucas|felipe|bruno|thiago)/i.test(v.name))||pt[0]||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt"))||null;
+}
+function speak(text){
+ if(!voiceEnabled||!window.speechSynthesis||!text)return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="pt-BR";utterance.rate=.96;utterance.pitch=.82;
+ const voice=getPortugueseVoice();if(voice)utterance.voice=voice;
+ window.speechSynthesis.speak(utterance);
+}
+voiceToggle.addEventListener("click",()=>{
+ voiceEnabled=!voiceEnabled;voiceToggle.textContent=voiceEnabled?"Desativar voz":"Ativar voz";
+ voiceHint.textContent=voiceEnabled?"Respostas serão faladas em voz alta.":"Voz desativada.";
+ if(voiceEnabled)speak("Voz ativada, senhor. Estou à sua disposição.");
+ else if(window.speechSynthesis)window.speechSynthesis.cancel();
+});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){micButton.disabled=true;micButton.title="Reconhecimento de voz não suportado neste navegador.";}
+else{
+ recognition=new SpeechRecognition();recognition.lang="pt-BR";recognition.continuous=false;recognition.interimResults=false;
+ recognition.onstart=()=>{micButton.textContent="Ouvindo...";voiceHint.textContent="Pode falar, senhor.";};
+ recognition.onresult=event=>{input.value=event.results[0][0].transcript;form.requestSubmit();};
+ recognition.onerror=event=>{voiceHint.textContent=event.error==="not-allowed"?"Permita o acesso ao microfone no navegador.":"Não consegui reconhecer a fala. Tente novamente.";};
+ recognition.onend=()=>{micButton.textContent="Falar";};
+ micButton.addEventListener("click",()=>{try{recognition.start();}catch(e){voiceHint.textContent="O microfone já está ativo."; }});
+}
+if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=()=>{};
+function addBubble(text,role){const b=document.createElement("div");b.className="bubble "+role;b.textContent=text;messages.appendChild(b);messages.scrollTop=messages.scrollHeight;if(role==="assistant")speak(text);}
 async function refreshMusic(){const r=await fetch("/api/music"),d=await r.json();tracks=d.tracks||[];musicList.replaceChildren();if(!tracks.length){musicList.textContent="Nenhuma música adicionada ainda.";return}
 for(const track of tracks){const line=document.createElement("div");line.textContent=track.title+" · "+track.mood+(track.favorite?" ★":"");const fav=document.createElement("button");fav.type="button";fav.textContent=track.favorite?"★":"☆";fav.title="Alternar favorita";fav.addEventListener("click",async()=>{await fetch("/api/music/favorite",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:track.filename,favorite:!track.favorite})});refreshMusic()});const play=document.createElement("button");play.type="button";play.textContent="Tocar";play.addEventListener("click",()=>playTrack(track));line.append(" ",fav,play);musicList.appendChild(line)}}
 function playTrack(track){audio.src="/music/"+encodeURIComponent(track.filename);audio.play().catch(()=>status.textContent="Toque em Reproduzir no player para liberar o áudio.")}
