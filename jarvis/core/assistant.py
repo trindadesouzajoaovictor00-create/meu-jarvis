@@ -51,7 +51,35 @@ def respond(message: str) -> str:
             "seus arquivos sem uma integração específica, senhor."
         )
 
-    answer = generate_reply(text, conversation=history(limit=4), memories=recall(limit=15))
+    # Seleciona uma abordagem especializada conforme a intenção do senhor.
+    science_terms = ("explique", "ensine", "me ensine", "conceito", "como funciona",
+                     "por que", "porquê", "física", "química", "matemática",
+                     "astronomia", "ciência", "relatividade", "quântica", "robótica")
+    code_terms = ("código", "programa", "programar", "python", "java", "javascript",
+                  "html", "css", "debug", "erro no código", "função", "classe")
+    project_terms = ("crie um projeto", "criar um projeto", "desenvolva um projeto",
+                     "novo projeto", "construa um sistema", "arquitetura", "planeje um sistema")
+    improvement_terms = ("melhore seu código", "melhore seu próprio código",
+                         "se auto melhorar", "se automelhorar", "analise seu código",
+                         "melhore a si mesmo", "atualize seu próprio sistema")
+
+    if any(term in compact for term in improvement_terms):
+        mode = "self_improvement"
+    elif any(term in compact for term in project_terms):
+        mode = "project"
+    elif any(term in compact for term in code_terms):
+        mode = "coding"
+    elif any(term in compact for term in science_terms):
+        mode = "science"
+    else:
+        mode = "general"
+
+    answer = generate_reply(
+        text,
+        conversation=history(limit=4),
+        memories=recall(limit=15),
+        mode=mode,
+    )
     if answer:
         return answer
 
