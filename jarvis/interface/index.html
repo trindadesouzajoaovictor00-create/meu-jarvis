@@ -27,7 +27,7 @@ const form=document.querySelector("#chat-form"),input=document.querySelector("#m
 let voiceEnabled=false,recognition=null;
 const spotifyUrl="https://open.spotify.com/search/AC%2FDC%20Back%20in%20Black";
 let spotifyOpened=false;
-function openSpotifyOnFirstInteraction(){if(spotifyOpened)return;spotifyOpened=true;const tab=window.open(spotifyUrl,"_blank","noopener,noreferrer");if(!tab){voiceHint.textContent="O navegador bloqueou a abertura automática do Spotify. Permita pop-ups para este site.";}}
+function openSpotifyOnFirstInteraction(){if(spotifyOpened)return;spotifyOpened=true;const link=document.createElement("a");link.href=spotifyUrl;link.target="_blank";link.rel="noopener noreferrer";link.click();}
 document.addEventListener("click",openSpotifyOnFirstInteraction,{once:true});
 document.addEventListener("keydown",openSpotifyOnFirstInteraction,{once:true});
 const voiceToggle=document.querySelector("#voice-toggle"),micButton=document.querySelector("#mic-button"),voiceHint=document.querySelector("#voice-hint");
