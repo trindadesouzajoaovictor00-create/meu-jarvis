@@ -20,8 +20,17 @@ def inspect_public_page(url: str) -> dict:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
             page = browser.new_page(java_script_enabled=True, viewport={'width': 1280, 'height': 800})
+            def guard_request(route):
+                target = urlparse(route.request.url)
+                if target.scheme == 'https' and (target.hostname or '').lower() in ALLOWED_HOSTS:
+                    route.continue_()
+                else:
+                    route.abort()
+            page.route('**/*', guard_request)
             try:
                 response = page.goto(url, wait_until='domcontentloaded', timeout=20000)
+                if (urlparse(page.url).hostname or '').lower() not in ALLOWED_HOSTS:
+                    raise ValueError('O site tentou redirecionar para um domínio não autorizado.')
                 page.wait_for_timeout(1000)
                 title = page.title()[:250]
                 text = ' '.join(page.locator('body').inner_text(timeout=5000).split())[:6000]
