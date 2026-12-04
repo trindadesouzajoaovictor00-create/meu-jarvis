@@ -1,88 +1,42 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08111f">
-  <title>Meu JARVIS</title>
-  <style>
-    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #08111f; color: #e8f1ff; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 0%, #17365a 0, #08111f 55%); }
-    main { width: min(760px, 100%); height: min(820px, 92vh); min-height: 520px; display: flex; flex-direction: column; border: 1px solid #244362; border-radius: 22px; overflow: hidden; background: #0c1929ee; box-shadow: 0 24px 80px #0008; }
-    header { padding: 22px 24px; border-bottom: 1px solid #20364d; display: flex; align-items: center; gap: 14px; }
-    .orb { width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #b8f3ff, #28a9dc 38%, #155080 72%); box-shadow: 0 0 24px #28a9dc88; }
-    h1 { font-size: 19px; margin: 0; letter-spacing: .12em; }
-    .status { color: #8da9c5; font-size: 12px; margin-top: 4px; }
-    #messages { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
-    .bubble { max-width: 85%; padding: 12px 15px; border-radius: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .assistant { align-self: flex-start; background: #142a40; border: 1px solid #244562; }
-    .user { align-self: flex-end; background: #13547a; border: 1px solid #2879a5; }
-    form { padding: 16px; border-top: 1px solid #20364d; display: flex; gap: 10px; }
-    input { min-width: 0; flex: 1; border: 1px solid #31516f; border-radius: 12px; padding: 13px 14px; color: white; background: #081522; font: inherit; outline: none; }
-    input:focus { border-color: #48b9e8; }
-    button { border: 0; border-radius: 12px; padding: 0 18px; color: #03111c; background: #55c7ef; font-weight: 700; cursor: pointer; }
-    button:disabled { opacity: .5; cursor: wait; }
-    .note { padding: 0 18px 14px; color: #7892aa; font-size: 11px; text-align: center; }
-    @media (max-width: 520px) { body { padding: 0; } main { height: 100vh; min-height: 100vh; border-radius: 0; } header { padding: 18px; } }
-  </style>
-</head>
-<body>
-  <main>
-    <header>
-      <div class="orb" aria-hidden="true"></div>
-      <div><h1>MEU JARVIS</h1><div class="status" id="status">Sistema inicializado</div></div>
-    </header>
-    <section id="messages" aria-live="polite">
-      <div class="bubble assistant">Olá! Eu sou o JARVIS. Esta é minha primeira versão. Como posso ajudar?</div>
-    </section>
-    <form id="chat-form">
-      <input id="message" autocomplete="off" maxlength="2000" placeholder="Digite sua mensagem..." aria-label="Mensagem">
-      <button id="send" type="submit">Enviar</button>
-    </form>
-    <div class="note">Protótipo inicial • memória salva no banco SQLite do projeto</div>
-  </main>
-  <script>
-    const form = document.querySelector("#chat-form");
-    const input = document.querySelector("#message");
-    const messages = document.querySelector("#messages");
-    const send = document.querySelector("#send");
-    const status = document.querySelector("#status");
-
-    function addBubble(text, role) {
-      const bubble = document.createElement("div");
-      bubble.className = "bubble " + role;
-      bubble.textContent = text;
-      messages.appendChild(bubble);
-      messages.scrollTop = messages.scrollHeight;
-    }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const message = input.value.trim();
-      if (!message || send.disabled) return;
-      addBubble(message, "user");
-      input.value = "";
-      send.disabled = true;
-      status.textContent = "JARVIS está pensando...";
-      try {
-        const response = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message })
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Falha ao enviar mensagem.");
-        addBubble(data.reply, "assistant");
-        status.textContent = "Sistema inicializado";
-      } catch (error) {
-        addBubble("Não consegui responder: " + error.message, "assistant");
-        status.textContent = "Verifique a conexão";
-      } finally {
-        send.disabled = false;
-        input.focus();
-      }
-    });
-  </script>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#08111f"><title>Meu JARVIS</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#08111f;color:#e8f1ff}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 0%,#17365a 0,#08111f 55%)}
+main{width:min(760px,100%);height:min(820px,92vh);min-height:520px;display:flex;flex-direction:column;border:1px solid #244362;border-radius:22px;overflow:hidden;background:#0c1929ee;box-shadow:0 24px 80px #0008}
+header{padding:22px 24px;border-bottom:1px solid #20364d;display:flex;align-items:center;gap:14px}.orb{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8f3ff,#28a9dc 38%,#155080 72%);box-shadow:0 0 24px #28a9dc88}
+h1{font-size:19px;margin:0;letter-spacing:.12em}.status{color:#8da9c5;font-size:12px;margin-top:4px}
+#messages{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px}.bubble{max-width:85%;padding:12px 15px;border-radius:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.assistant{align-self:flex-start;background:#142a40;border:1px solid #244562}.user{align-self:flex-end;background:#13547a;border:1px solid #2879a5}
+form{padding:16px;border-top:1px solid #20364d;display:flex;gap:10px}input,select{min-width:0;border:1px solid #31516f;border-radius:12px;padding:11px 12px;color:white;background:#081522;font:inherit;outline:none}
+input:focus,select:focus{border-color:#48b9e8}button{border:0;border-radius:12px;padding:10px 15px;color:#03111c;background:#55c7ef;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.note{padding:0 18px 14px;color:#7892aa;font-size:11px;text-align:center}#music-panel{border-top:1px solid #20364d;padding:12px 16px;display:grid;gap:9px}
+.music-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.music-row label{color:#9bb4cc;font-size:12px}
+#music-list{color:#9bb4cc;font-size:12px;max-height:72px;overflow:auto}#music-list button{padding:4px 8px;margin-left:6px;font-size:11px}#audio-player{width:100%;height:34px}
+@media(max-width:520px){body{padding:0}main{height:100vh;min-height:100vh;border-radius:0}header{padding:18px}}
+</style></head><body><main>
+<header><div class="orb" aria-hidden="true"></div><div><h1>MEU JARVIS</h1><div class="status" id="status">Sistema inicializado</div></div></header>
+<section id="messages" aria-live="polite"><div class="bubble assistant">Olá! Eu sou o JARVIS. Esta é minha primeira versão. Como posso ajudar?</div></section>
+<section id="music-panel" aria-label="Biblioteca de músicas">
+<div class="music-row"><label for="music-mood">Clima:</label><select id="music-mood"><option value="animado">Animado</option><option value="tranquilo" selected>Tranquilo</option><option value="romantico">Romântico</option><option value="foco">Foco / estudos</option></select><button id="play-favorites" type="button">Tocar favoritas</button></div>
+<div class="music-row"><input id="music-files" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple aria-label="Escolher músicas"><label><input id="music-favorite" type="checkbox" checked> Marcar como favoritas</label><button id="upload-music" type="button">Adicionar músicas</button></div>
+<div id="music-list">Nenhuma música adicionada ainda.</div><audio id="audio-player" controls preload="none"></audio><div class="note">As músicas ficam salvas neste projeto. Escolha um clima e toque para iniciar.</div>
+</section>
+<form id="chat-form"><input id="message" autocomplete="off" maxlength="2000" placeholder="Digite sua mensagem..." aria-label="Mensagem"><button id="send" type="submit">Enviar</button></form>
+<div class="note">Protótipo inicial • memória salva no banco SQLite do projeto</div></main>
+<script>
+const form=document.querySelector("#chat-form"),input=document.querySelector("#message"),messages=document.querySelector("#messages"),send=document.querySelector("#send"),status=document.querySelector("#status");
+const mood=document.querySelector("#music-mood"),files=document.querySelector("#music-files"),favoriteDefault=document.querySelector("#music-favorite"),musicList=document.querySelector("#music-list"),audio=document.querySelector("#audio-player");
+let tracks=[],queue=[],queueIndex=0;
+function addBubble(text,role){const b=document.createElement("div");b.className="bubble "+role;b.textContent=text;messages.appendChild(b);messages.scrollTop=messages.scrollHeight}
+async function refreshMusic(){const r=await fetch("/api/music"),d=await r.json();tracks=d.tracks||[];musicList.replaceChildren();if(!tracks.length){musicList.textContent="Nenhuma música adicionada ainda.";return}
+for(const track of tracks){const line=document.createElement("div");line.textContent=track.title+" · "+track.mood+(track.favorite?" ★":"");const fav=document.createElement("button");fav.type="button";fav.textContent=track.favorite?"★":"☆";fav.title="Alternar favorita";fav.addEventListener("click",async()=>{await fetch("/api/music/favorite",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:track.filename,favorite:!track.favorite})});refreshMusic()});const play=document.createElement("button");play.type="button";play.textContent="Tocar";play.addEventListener("click",()=>playTrack(track));line.append(" ",fav,play);musicList.appendChild(line)}}
+function playTrack(track){audio.src="/music/"+encodeURIComponent(track.filename);audio.play().catch(()=>status.textContent="Toque em Reproduzir no player para liberar o áudio.")}
+document.querySelector("#play-favorites").addEventListener("click",()=>{const fav=tracks.filter(t=>t.favorite),matched=fav.filter(t=>t.mood===mood.value);queue=matched.length?matched:fav;if(!queue.length){addBubble("Ainda não há músicas favoritas. Adicione arquivos e marque-os como favoritos, senhor.","assistant");return}queueIndex=0;playTrack(queue[0]);status.textContent="Reproduzindo favoritas · "+mood.value});
+audio.addEventListener("ended",()=>{if(queue.length){queueIndex=(queueIndex+1)%queue.length;playTrack(queue[queueIndex])}});
+document.querySelector("#upload-music").addEventListener("click",async()=>{if(!files.files.length){addBubble("Selecione primeiro os arquivos de música que deseja adicionar.","assistant");return}
+const data=new FormData();for(const file of files.files)data.append("files",file);data.append("mood",mood.value);data.append("favorite",favoriteDefault.checked?"true":"false");
+const btn=document.querySelector("#upload-music");btn.disabled=true;try{const r=await fetch("/api/music/upload",{method:"POST",body:data}),d=await r.json();if(!r.ok)throw new Error(d.error||"Falha no envio.");files.value="";await refreshMusic();addBubble(d.uploaded+" música(s) adicionada(s) à biblioteca.","assistant")}catch(e){addBubble("Não consegui adicionar as músicas: "+e.message,"assistant")}finally{btn.disabled=false}});
+form.addEventListener("submit",async event=>{event.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;addBubble(message,"user");input.value="";send.disabled=true;status.textContent="JARVIS está pensando...";try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})}),d=await r.json();if(!r.ok)throw new Error(d.error||"Falha ao enviar mensagem.");addBubble(d.reply,"assistant");status.textContent="Sistema inicializado"}catch(e){addBubble("Não consegui responder: "+e.message,"assistant");status.textContent="Verifique a conexão"}finally{send.disabled=false;input.focus()}});
+refreshMusic().catch(()=>musicList.textContent="Biblioteca de músicas indisponível.");
+</script></body></html>
