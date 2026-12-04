@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111f">
+  <title>Meu JARVIS</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #08111f; color: #e8f1ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 0%, #17365a 0, #08111f 55%); }
+    main { width: min(760px, 100%); height: min(820px, 92vh); min-height: 520px; display: flex; flex-direction: column; border: 1px solid #244362; border-radius: 22px; overflow: hidden; background: #0c1929ee; box-shadow: 0 24px 80px #0008; }
+    header { padding: 22px 24px; border-bottom: 1px solid #20364d; display: flex; align-items: center; gap: 14px; }
+    .orb { width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #b8f3ff, #28a9dc 38%, #155080 72%); box-shadow: 0 0 24px #28a9dc88; }
+    h1 { font-size: 19px; margin: 0; letter-spacing: .12em; }
+    .status { color: #8da9c5; font-size: 12px; margin-top: 4px; }
+    #messages { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .bubble { max-width: 85%; padding: 12px 15px; border-radius: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .assistant { align-self: flex-start; background: #142a40; border: 1px solid #244562; }
+    .user { align-self: flex-end; background: #13547a; border: 1px solid #2879a5; }
+    form { padding: 16px; border-top: 1px solid #20364d; display: flex; gap: 10px; }
+    input { min-width: 0; flex: 1; border: 1px solid #31516f; border-radius: 12px; padding: 13px 14px; color: white; background: #081522; font: inherit; outline: none; }
+    input:focus { border-color: #48b9e8; }
+    button { border: 0; border-radius: 12px; padding: 0 18px; color: #03111c; background: #55c7ef; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    .note { padding: 0 18px 14px; color: #7892aa; font-size: 11px; text-align: center; }
+    @media (max-width: 520px) { body { padding: 0; } main { height: 100vh; min-height: 100vh; border-radius: 0; } header { padding: 18px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="orb" aria-hidden="true"></div>
+      <div><h1>MEU JARVIS</h1><div class="status" id="status">Sistema inicializado</div></div>
+    </header>
+    <section id="messages" aria-live="polite">
+      <div class="bubble assistant">Olá! Eu sou o JARVIS. Esta é minha primeira versão. Como posso ajudar?</div>
+    </section>
+    <form id="chat-form">
+      <input id="message" autocomplete="off" maxlength="2000" placeholder="Digite sua mensagem..." aria-label="Mensagem">
+      <button id="send" type="submit">Enviar</button>
+    </form>
+    <div class="note">Protótipo inicial • memória salva no banco SQLite do projeto</div>
+  </main>
+  <script>
+    const form = document.querySelector("#chat-form");
+    const input = document.querySelector("#message");
+    const messages = document.querySelector("#messages");
+    const send = document.querySelector("#send");
+    const status = document.querySelector("#status");
+
+    function addBubble(text, role) {
+      const bubble = document.createElement("div");
+      bubble.className = "bubble " + role;
+      bubble.textContent = text;
+      messages.appendChild(bubble);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message || send.disabled) return;
+      addBubble(message, "user");
+      input.value = "";
+      send.disabled = true;
+      status.textContent = "JARVIS está pensando...";
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Falha ao enviar mensagem.");
+        addBubble(data.reply, "assistant");
+        status.textContent = "Sistema inicializado";
+      } catch (error) {
+        addBubble("Não consegui responder: " + error.message, "assistant");
+        status.textContent = "Verifique a conexão";
+      } finally {
+        send.disabled = false;
+        input.focus();
+      }
+    });
+  </script>
+</body>
+</html>
