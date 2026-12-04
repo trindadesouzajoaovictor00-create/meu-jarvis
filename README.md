@@ -7,18 +7,19 @@ Minha inteligência artificial pessoal, desenvolvida do zero.
 - Interface de conversa no navegador.
 - Memória persistente em SQLite.
 - Respostas básicas para saudação, data, hora e memória.
-- Conector opcional para um modelo de linguagem local via [Ollama](https://ollama.com/).
+- Contexto recente e memórias relevantes enviados ao modelo.
+- Conector para um modelo de linguagem local via [Ollama](https://ollama.com/).
 - Sem necessidade de chave de API externa.
 
 ## Ativar o modelo local
 
-O conector usa por padrão o modelo `qwen2.5:0.5b` e espera que o Ollama esteja rodando no mesmo ambiente em que o servidor do JARVIS está executando.
+O conector usa por padrão o modelo `qwen2.5:1.5b` e espera que o Ollama esteja rodando no mesmo ambiente em que o servidor do JARVIS está executando.
 
 1. Instale e inicie o Ollama nesse ambiente.
 2. Baixe o modelo:
 
    ```bash
-   ollama pull qwen2.5:0.5b
+   ollama pull qwen2.5:1.5b
    ```
 
 3. Inicie o JARVIS normalmente:
@@ -32,7 +33,7 @@ Para escolher outro modelo, defina `JARVIS_MODEL`. Para usar outro endereço do 
 Exemplo:
 
 ```bash
-JARVIS_MODEL=qwen2.5:0.5b python3 app.py
+JARVIS_MODEL=qwen2.5:1.5b python3 app.py
 ```
 
 Se o Ollama não estiver disponível, o JARVIS continua funcionando no modo básico.
