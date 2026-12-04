@@ -3,10 +3,19 @@ from pathlib import Path
 import json
 
 from jarvis.core.assistant import respond
-from jarvis.memory.store import init_db, history, save_message
+from jarvis.memory.store import init_db, history, save_message, remember
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "jarvis" / "interface" / "index.html"
+
+# Informações que o usuário compartilhou e autorizou usar no perfil pessoal.
+INITIAL_PROFILE = (
+    "Prefere ser tratado por 'senhor'.",
+    "Tem 16 anos.",
+    "Está no 1º ano do Ensino Médio.",
+    "Faz curso de Informática para Internet.",
+)
+
 
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, data, status=200):
@@ -60,8 +69,11 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         print("[JARVIS] " + (fmt % args))
 
+
 if __name__ == "__main__":
     init_db()
+    for fact in INITIAL_PROFILE:
+        remember(fact)
     server = ThreadingHTTPServer(("0.0.0.0", 8000), Handler)
     print("Meu JARVIS disponível na porta 8000.")
     server.serve_forever()
