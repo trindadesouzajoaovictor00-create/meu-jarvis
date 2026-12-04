@@ -51,7 +51,7 @@ def respond(message: str) -> str:
             "seus arquivos sem uma integração específica, senhor."
         )
 
-    answer = generate_reply(text, conversation=history(limit=10), memories=recall(limit=50))
+    answer = generate_reply(text, conversation=history(limit=4), memories=recall(limit=15))
     if answer:
         return answer
 
