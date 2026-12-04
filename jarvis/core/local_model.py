@@ -62,11 +62,11 @@ def generate_reply(
     )
 
     messages = [{"role": "system", "content": system_prompt}]
-    for item in (conversation or [])[-10:]:
+    for item in (conversation or [])[-4:]:
         role = item.get("role")
         content = str(item.get("content", "")).strip()
         if role in ("user", "assistant") and content:
-            messages.append({"role": role, "content": content[:2000]})
+            messages.append({"role": role, "content": content[:900]})
     messages.append({"role": "user", "content": message})
 
     payload = {
@@ -74,9 +74,9 @@ def generate_reply(
         "stream": False,
         "messages": messages,
         "options": {
-            "temperature": 0.55,
+            "temperature": 0.5,
             "num_ctx": 2048,
-            "num_predict": 350,
+            "num_predict": 180,
             "repeat_penalty": 1.1,
         },
     }
