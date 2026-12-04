@@ -6,6 +6,7 @@ from email.policy import default
 import json, mimetypes, re
 
 from jarvis.core.assistant import respond
+from jarvis.automation.browser import inspect_public_page
 from jarvis.memory.store import init_db, history, save_message, remember, add_music, list_music, set_music_favorite
 
 ROOT=Path(__file__).resolve().parent
@@ -89,6 +90,19 @@ class Handler(BaseHTTPRequestHandler):
                 if Path(filename).name!=filename: self.send_json({"error":"Arquivo inválido."},400); return
                 set_music_favorite(filename,bool(payload.get("favorite"))); self.send_json({"tracks":list_music()})
             except (ValueError,json.JSONDecodeError): self.send_json({"error":"Pedido inválido."},400)
+            return
+        if self.path=="/api/browser/open":
+            try:
+                size=int(self.headers.get("Content-Length","0"))
+                if size<=0 or size>4000: self.send_json({"error":"Pedido inválido."},400); return
+                payload=json.loads(self.rfile.read(size) or b"{}")
+                url=str(payload.get("url","")).strip()
+                if not url or len(url)>2000: self.send_json({"error":"Informe uma URL válida."},400); return
+                result=inspect_public_page(url)
+                self.send_json(result)
+            except ValueError as e: self.send_json({"error":str(e)},400)
+            except RuntimeError as e: self.send_json({"error":str(e)},503)
+            except (json.JSONDecodeError,UnicodeDecodeError): self.send_json({"error":"Pedido inválido."},400)
             return
         if self.path!="/api/chat": self.send_json({"error":"Rota não encontrada."},404); return
         try:
