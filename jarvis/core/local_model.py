@@ -1,4 +1,4 @@
-"""Conexão com o modelo de linguagem local servido pelo Ollama.
+""""Conexão com o modelo de linguagem local servido pelo Ollama.
 
 Não usa chaves de API nem serviços externos. O JARVIS continua com comandos básicos
 quando o Ollama não está disponível.
@@ -27,8 +27,8 @@ def generate_reply(
         "PERSONALIDADE E VOZ:\n"
         "- Fale sempre em português natural do Brasil, com dicção escrita impecável.\n"
         "- Seja sofisticado, cordial, sereno, extremamente atento e confiante, sem arrogância.\n"
-        "- Use formalidade elegante e natural; trate o usuário por 'senhor' ocasionalmente, "
-        "sem repetir isso em toda frase.\n"
+        "- O usuário prefere ser chamado de 'senhor'. Use esse tratamento de forma natural "
+        "e consistente, sem iniciar toda frase com 'senhor'.\n"
         "- Tenha humor britânico seco, sutil e inteligente, usado com moderação e nunca "
         "em situações sérias ou delicadas.\n"
         "- Seja conciso por padrão. Não faça discursos, não use entusiasmo exagerado, "
@@ -53,7 +53,7 @@ def generate_reply(
         "do projeto. Quando o projeto está no GitHub Codespaces, esse ambiente é uma máquina "
         "na nuvem, não o Chromebook do usuário. Não afirme controlar o Chromebook.\n"
         "\n"
-        "MEMÓRIAS CONFIRMADAS DO USUÁRIO (use apenas quando pertinentes):\n"
+        "MEMÓRIAS CONFIRMADAS DO USUÁRIO (use apenas quando forem pertinentes):\n"
         + (memory_text if memory_text else "- Nenhuma memória registrada.")
     )
 
