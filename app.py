@@ -18,6 +18,9 @@ INITIAL_PROFILE=(
 "Faz curso de Informática para Internet.",
 "Tem interesse em tecnologia, programação, inteligência artificial, jogos, música, filmes, robótica e ciência.",
 "Tem especial interesse em handebol e futebol.",
+"Gosta de rock internacional, incluindo Back in Black e Sweet Child O' Mine, e de outros rocks dos Estados Unidos.",
+"Gosta de rap de anime, especialmente Anirap, Neko e Markin.",
+"Gosta de Tribalistas, Claudinho & Buchecha, música pop e músicas de sofrência.",
 "Ama Ana Luiza Gomes Nogueira e prefere que o JARVIS se refira a ela como Senhorita Luzinha.",
 "Seu maior objetivo é se tornar um grande engenheiro de software e ser feliz ao lado da Senhorita Luzinha.",
 )
