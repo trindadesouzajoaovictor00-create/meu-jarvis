@@ -14,6 +14,10 @@ INITIAL_PROFILE = (
     "Tem 16 anos.",
     "Está no 1º ano do Ensino Médio.",
     "Faz curso de Informática para Internet.",
+    "Tem interesse em tecnologia, programação, inteligência artificial, jogos, música, filmes, robótica e ciência.",
+    "Tem especial interesse em handebol e futebol.",
+    "Ama Ana Luiza Gomes Nogueira e prefere que o JARVIS se refira a ela como Senhorita Luzinha.",
+    "Seu maior objetivo é se tornar um grande engenheiro de software e ser feliz ao lado da Senhorita Luzinha.",
 )
 
 
