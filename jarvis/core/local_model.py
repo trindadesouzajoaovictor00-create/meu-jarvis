@@ -16,6 +16,7 @@ def generate_reply(
     message: str,
     conversation: list[dict] | None = None,
     memories: list[str] | None = None,
+    mode: str = "general",
 ) -> str | None:
     """Gera uma resposta contextualizada; retorna None se o Ollama falhar."""
     memory_text = "\n".join(f"- {item}" for item in (memories or []))
@@ -110,6 +111,7 @@ def generate_reply(
         "\n"
         "MEMÓRIAS CONFIRMADAS DO USUÁRIO (use apenas quando forem pertinentes):\n"
         + (memory_text if memory_text else "- Nenhuma memória registrada.")
+        + mode_instructions.get(mode, "")
     )
 
     messages = [{"role": "system", "content": system_prompt}]
@@ -126,8 +128,8 @@ def generate_reply(
         "messages": messages,
         "options": {
             "temperature": 0.5,
-            "num_ctx": 2048,
-            "num_predict": 180,
+            "num_ctx": 4096,
+            "num_predict": 1200,
             "repeat_penalty": 1.1,
         },
     }
