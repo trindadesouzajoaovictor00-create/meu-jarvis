@@ -9,7 +9,7 @@ from urllib.error import URLError, HTTPError
 from urllib.request import Request, urlopen
 
 OLLAMA_URL = os.getenv("JARVIS_OLLAMA_URL", "http://127.0.0.1:11434")
-MODEL_NAME = os.getenv("JARVIS_MODEL", "qwen2.5:0.5b")
+MODEL_NAME = os.getenv("JARVIS_MODEL", "qwen2.5:1.5b")
 
 
 def generate_reply(
